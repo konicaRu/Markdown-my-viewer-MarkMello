@@ -28,7 +28,9 @@
       <Setter Property="Padding" Value="8,2,8,12" />
       <Setter Property="ItemsPanel">
         <ItemsPanelTemplate>
-          <VirtualizingStackPanel />
+          <!-- У раскрытого дерева строки имеют разную высоту из-за потомков.
+               Полная раскладка сохраняет стабильную высоту и позицию прокрутки. -->
+          <StackPanel />
         </ItemsPanelTemplate>
       </Setter>
     </Style>
@@ -43,7 +45,7 @@
       <Setter Property="Foreground" Value="{DynamicResource MmTextBrush}" />
       <Setter Property="ItemsPanel">
         <ItemsPanelTemplate>
-          <VirtualizingStackPanel />
+          <StackPanel />
         </ItemsPanelTemplate>
       </Setter>
     </Style>
