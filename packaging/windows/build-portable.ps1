@@ -3,8 +3,11 @@
     Builds a self-contained portable MarkMello for Windows x64 (no installer, no .NET install needed).
 
 .DESCRIPTION
-    Runs `dotnet publish` (Release, win-x64, self-contained, not single-file) into -OutputDir and
-    renames MarkMello.exe to -ExeName.
+    Runs `dotnet publish` (Release, win-x64, self-contained, Native AOT, not single-file) into
+    -OutputDir, renames MarkMello.exe to -ExeName and removes the debug symbols (*.pdb).
+
+    Native AOT needs the "Desktop development with C++" workload of Visual Studio or its Build
+    Tools. The publish takes a few minutes.
 
     Why the rename: Windows remembers "Open with" applications by FILE NAME. An installed MarkMello
     registers `MarkMello.exe`, so a portable copy with the same name is mistaken for it and `.md`
@@ -64,10 +67,25 @@ if ($running) {
     throw "MarkMello is running from $outputPath. Close it and run the script again."
 }
 
+# Native AOT: the window opens ~4x faster than a JIT build. It needs the C++ build tools,
+# which the publish locates through vswhere.exe.
+$vsInstaller = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer"
+if (Test-Path -LiteralPath (Join-Path $vsInstaller "vswhere.exe") -PathType Leaf) {
+    $env:PATH = "$vsInstaller;$env:PATH"
+}
+
+# Files left from an earlier (e.g. JIT) build would stay next to the new one; start clean,
+# but only in a folder that this script produced before.
+if ((Test-Path -LiteralPath $outputPath) -and (Test-Path -LiteralPath (Join-Path $outputPath $ExeName))) {
+    Get-ChildItem -LiteralPath $outputPath -Force | Remove-Item -Recurse -Force
+}
+
 & dotnet publish $project `
+    -m:1 `
     -c Release `
     -r win-x64 `
     --self-contained true `
+    -p:PublishAot=true `
     -p:PublishSingleFile=false `
     "-p:Version=$Version" `
     "-p:MarkMelloReleaseOwner=$ReleaseOwner" `
@@ -84,6 +102,9 @@ if (-not (Test-Path -LiteralPath $builtExe -PathType Leaf)) {
 
 $finalExe = Join-Path $outputPath $ExeName
 Move-Item -LiteralPath $builtExe -Destination $finalExe -Force
+
+# Debug symbols (~775 MB with AOT) are not needed to run the program.
+Get-ChildItem -LiteralPath $outputPath -Filter *.pdb -File | Remove-Item -Force
 
 Write-Host ""
 Write-Host "Portable build is ready: $finalExe"

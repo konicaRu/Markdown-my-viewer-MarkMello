@@ -109,13 +109,13 @@ dotnet run --project ./src/MarkMello.Desktop/MarkMello.Desktop.csproj -- ./sampl
 
 ### Portable Windows build
 
-To get a self-contained build that runs from any folder without an installer (the .NET runtime is bundled, about 210 MB), run from the repository root in PowerShell:
+To get a self-contained Native AOT build that runs from any folder without an installer and without .NET installed, run from the repository root in PowerShell:
 
 ```powershell
 .\packaging\windows\build-portable.ps1 -OutputDir ..\MarkMello-outline
 ```
 
-Without `-OutputDir` the build goes to `publish\portable-win-x64` (git-ignored). Requirements: Git and the .NET SDK 10 (`winget install Microsoft.DotNet.SDK.10`).
+Without `-OutputDir` the build goes to `publish\portable-win-x64` (git-ignored). Requirements: Git, the .NET SDK 10 (`winget install Microsoft.DotNet.SDK.10`) and the Visual Studio "Desktop development with C++" workload (or Build Tools) for Native AOT. The build takes a few minutes; the output folder is emptied first and debug symbols are not kept.
 
 - Start `MarkMello-outline.exe` from the output folder. Copy the whole folder, not just the exe. It also works on a clean Windows 10/11 x64 machine.
 - Close the program before rebuilding into the same folder.
