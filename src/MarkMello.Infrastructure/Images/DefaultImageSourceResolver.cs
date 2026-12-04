@@ -90,16 +90,11 @@ public sealed class DefaultImageSourceResolver : IImageSourceResolver
             // Relative path -- needs a base directory.
             if (baseDirectory is not null)
             {
-                var combined = Path.GetFullPath(Path.Combine(baseDirectory, url));
-                // Refuse to escape the tree via "../../../etc/passwd" style
-                // if the resolved absolute path does not live under the base.
-                // (This is a conservative stance; MarkMello is local-only, but
-                // the rule is cheap and reduces surprise.)
-                if (!IsUnder(combined, baseDirectory))
-                {
-                    return null;
-                }
-                return TryOpenLocal(combined);
+                // The literal name wins: "%20" is legal inside a file name.
+                // Otherwise treat the URL as percent-encoded, which is how
+                // many exporters write spaces and non-ASCII folder names.
+                return TryOpenRelative(url, baseDirectory)
+                    ?? TryOpenRelative(Uri.UnescapeDataString(url), baseDirectory);
             }
 
             return null;
@@ -109,6 +104,15 @@ public sealed class DefaultImageSourceResolver : IImageSourceResolver
             // IImageSourceResolver contract: never throw for expected failures.
             return null;
         }
+    }
+
+    private static FileStream? TryOpenRelative(string relativePath, string baseDirectory)
+    {
+        var combined = Path.GetFullPath(Path.Combine(baseDirectory, relativePath));
+
+        // Refuse to escape the tree via "../../../etc/passwd" style paths.
+        // Checked after decoding, so "%2E%2E" cannot slip through.
+        return IsUnder(combined, baseDirectory) ? TryOpenLocal(combined) : null;
     }
 
     private static MemoryStream? TryOpenDataUri(string url)
