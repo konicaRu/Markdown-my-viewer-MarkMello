@@ -7,6 +7,7 @@ public partial class ShellViewModel
         RefreshAdvancedReadingProperties();
         RefreshInterfaceTypographyProperties();
         RefreshOutlineSettingsProperties();
+        RefreshCodeBlockWrappingTexts();
         RefreshCloseConfirmationTexts();
         _languageOptions = CreateLanguageOptions();
 

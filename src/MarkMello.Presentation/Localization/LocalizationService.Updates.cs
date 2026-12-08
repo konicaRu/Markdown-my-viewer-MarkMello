@@ -7,6 +7,7 @@ public sealed partial class LocalizationService
         AddWelcomeStrings();
         AddAdvancedReadingStrings();
         AddOutlineStrings();
+        AddCodeBlockStrings();
         AddCloseConfirmationStrings();
 
         foreach (var entry in EnglishUpdates)

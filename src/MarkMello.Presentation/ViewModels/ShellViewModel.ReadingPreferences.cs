@@ -35,6 +35,7 @@ public partial class ShellViewModel
         OnPropertyChanged(nameof(IsDocumentMinimapAutoSelected));
         OnPropertyChanged(nameof(IsDocumentMinimapOnSelected));
         OnPropertyChanged(nameof(IsDocumentMinimapOffSelected));
+        RaiseCodeBlockWrappingChanged();
     }
 
     private static ReadingPreferences GetDocumentRenderingPreferences(ReadingPreferences preferences)

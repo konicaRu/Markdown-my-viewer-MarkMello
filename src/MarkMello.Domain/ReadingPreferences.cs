@@ -8,6 +8,7 @@ namespace MarkMello.Domain;
 /// <param name="LineHeight">Межстрочный интервал (множитель к размеру шрифта).</param>
 /// <param name="ContentWidth">Максимальная полезная ширина текста документа в пикселях.</param>
 /// <param name="DocumentMinimapMode">Режим отображения миникарты документа.</param>
+/// <param name="WrapCodeBlocks">Переносить длинные строки в блоках кода вместо горизонтальной прокрутки.</param>
 public sealed record ReadingPreferences(
     FontFamilyMode FontFamily,
     int FontSize,
@@ -18,7 +19,8 @@ public sealed record ReadingPreferences(
     string? SansFontFamily = null,
     string? MonoFontFamily = null,
     double LetterSpacing = 0,
-    int InterfaceFontSize = ReadingPreferences.DefaultInterfaceFontSize)
+    int InterfaceFontSize = ReadingPreferences.DefaultInterfaceFontSize,
+    bool WrapCodeBlocks = true)
 {
     public const int MinFontSize = 14;
     public const int MaxFontSize = 24;
@@ -80,7 +82,8 @@ public sealed record ReadingPreferences(
             NormalizeFontName(preferences.SansFontFamily),
             NormalizeFontName(preferences.MonoFontFamily),
             NormalizeLetterSpacing(preferences.LetterSpacing),
-            Math.Clamp(preferences.InterfaceFontSize, MinInterfaceFontSize, MaxInterfaceFontSize));
+            Math.Clamp(preferences.InterfaceFontSize, MinInterfaceFontSize, MaxInterfaceFontSize),
+            preferences.WrapCodeBlocks);
     }
 
     public ReadingPreferences Normalize() => Normalize(this);

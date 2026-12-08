@@ -135,14 +135,35 @@ public sealed class MarkdownDocumentViewTests
     }
 
     [Fact]
-    public void CodeBlockUsesDedicatedHorizontalScrollViewer()
+    public void CodeBlockWrapsLongLinesByDefault()
+    {
+        var document = new RenderedMarkdownDocument(
+        [
+            new MarkdownCodeBlock(string.Empty, "var veryLongIdentifierName = \"this line should wrap to the column width\";")
+        ]);
+
+        var view = CreateView(document);
+
+        var codeBlock = GetOnlyDocumentChild<Border>(view);
+        var contentGrid = Assert.IsType<Grid>(codeBlock.Child);
+        var body = Assert.IsType<StackPanel>(contentGrid.Children[0]);
+
+        Assert.DoesNotContain(body.Children, child => child is ScrollViewer);
+    }
+
+    [Fact]
+    public void CodeBlockUsesDedicatedHorizontalScrollViewerWhenWrappingIsOff()
     {
         var document = new RenderedMarkdownDocument(
         [
             new MarkdownCodeBlock(string.Empty, "var veryLongIdentifierName = \"this line should scroll horizontally instead of wrapping\";")
         ]);
 
-        var view = CreateView(document);
+        var view = new MarkdownDocumentView
+        {
+            ReadingPreferences = ReadingPreferences.Default with { WrapCodeBlocks = false },
+            Document = document
+        };
 
         var viewport = Assert.IsType<Border>(view.Content);
         var root = Assert.IsType<StackPanel>(viewport.Child);

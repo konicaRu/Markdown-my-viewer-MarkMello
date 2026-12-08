@@ -135,6 +135,7 @@ public sealed class JsonSettingsStoreTests
             var preferences = await store.LoadPreferencesAsync();
 
             Assert.Equal(DocumentMinimapMode.Auto, preferences.DocumentMinimapMode);
+            Assert.True(preferences.WrapCodeBlocks);
         }
         finally
         {

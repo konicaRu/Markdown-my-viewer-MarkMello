@@ -82,5 +82,40 @@
         </Grid>
       </Border>
     </StackPanel>
+
+    <StackPanel Spacing="0">
+      <Line Classes="mm-setting-divider"
+            StartPoint="0,0.5"
+            EndPoint="1,0.5" />
+      <Border Classes="mm-setting-row">
+        <Grid ColumnDefinitions="*,Auto"
+              ColumnSpacing="12">
+          <StackPanel Grid.Column="0"
+                      Spacing="2"
+                      VerticalAlignment="Center">
+            <TextBlock Classes="mm-setting-label"
+                       Text="{Binding ReadingCodeBlocksLabel}" />
+            <TextBlock Classes="mm-setting-hint"
+                       TextWrapping="Wrap"
+                       Text="{Binding ReadingCodeBlocksHint}" />
+          </StackPanel>
+          <Border Grid.Column="1"
+                  Classes="mm-segmented"
+                  HorizontalAlignment="Right">
+            <StackPanel Orientation="Horizontal"
+                        Spacing="1">
+              <ToggleButton Classes="mm-segmented-item"
+                            IsChecked="{Binding IsCodeBlockWrapSelected}">
+                <TextBlock Text="{Binding ReadingCodeBlocksWrap}" />
+              </ToggleButton>
+              <ToggleButton Classes="mm-segmented-item"
+                            IsChecked="{Binding IsCodeBlockScrollSelected}">
+                <TextBlock Text="{Binding ReadingCodeBlocksScroll}" />
+              </ToggleButton>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
+    </StackPanel>
   </StackPanel>
 </UserControl>

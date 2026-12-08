@@ -53,18 +53,25 @@ public sealed partial class MarkdownDocumentView
             fontStyle: FontStyle.Normal,
             fallbackClassName: "mm-md-codeblock-text",
             baseFontFamily: ResolveMonoFontFamily(),
-            textWrapping: TextWrapping.NoWrap);
+            textWrapping: ReadingPreferences.WrapCodeBlocks ? TextWrapping.Wrap : TextWrapping.NoWrap);
 
-        body.Children.Add(new ScrollViewer
+        if (ReadingPreferences.WrapCodeBlocks)
         {
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            Content = new Border
+            body.Children.Add(codeFragment);
+        }
+        else
+        {
+            body.Children.Add(new ScrollViewer
             {
-                Padding = new Thickness(0, 0, 0, CodeBlockHorizontalScrollBarReserve),
-                Child = codeFragment
-            }
-        });
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                Content = new Border
+                {
+                    Padding = new Thickness(0, 0, 0, CodeBlockHorizontalScrollBarReserve),
+                    Child = codeFragment
+                }
+            });
+        }
 
         var contentGrid = new Grid();
         contentGrid.Children.Add(body);

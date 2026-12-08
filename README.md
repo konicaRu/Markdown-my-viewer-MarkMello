@@ -11,7 +11,7 @@
 MarkMello allows you to:
 
 - quickly open Markdown files in reading mode;
-- adjust the reading experience: theme, font size, line height, and document width;
+- adjust the reading experience: theme, font size, line height, document width, and whether long lines in code blocks wrap or scroll;
 - switch to editing mode when needed and make changes to the file.
 
 ## How it differs from regular Markdown editors
