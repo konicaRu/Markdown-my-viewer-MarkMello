@@ -54,6 +54,53 @@ public sealed class MarkdownDocumentViewOutlineTests
         }, CancellationToken.None);
     }
 
+    [Theory]
+    [InlineData(-60, 20)]
+    [InlineData(-240, 10)]
+    [InlineData(32, 20)]
+    [InlineData(80, 20)]
+    public Task ReportsSectionInReadingArea(double offsetAdjustment, int expectedLine)
+    {
+        return _fixture.Session.Dispatch(() =>
+        {
+            var blocks = new List<MarkdownBlock>();
+            for (var i = 0; i < 6; i++)
+            {
+                blocks.Add(new MarkdownHeadingBlock(2, [new MarkdownTextInline($"Section {i}")])
+                {
+                    SourceSpan = new MarkdownSourceSpan(i * 10)
+                });
+                for (var j = 0; j < 12; j++)
+                {
+                    blocks.Add(new MarkdownParagraphBlock([new MarkdownTextInline("Section content.")]));
+                }
+            }
+
+            var view = new MarkdownDocumentView
+            {
+                Document = new RenderedMarkdownDocument(blocks),
+                ReadingPreferences = ReadingPreferences.Default
+            };
+            var scroll = new ScrollViewer { Content = view, Template = ScrollTemplate() };
+            var window = new Window { Width = 600, Height = 300, Content = scroll };
+            window.Show();
+            try
+            {
+                Layout(window);
+                Assert.True(view.TryScrollToHeadingSourceLine(20));
+                Layout(window);
+                scroll.Offset = new Avalonia.Vector(0, scroll.Offset.Y + offsetAdjustment);
+                Layout(window);
+
+                Assert.Equal(expectedLine, view.GetCurrentHeadingSourceLine());
+            }
+            finally
+            {
+                window.Close();
+            }
+        }, CancellationToken.None);
+    }
+
     private static void Layout(Window window)
     {
         window.UpdateLayout();

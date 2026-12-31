@@ -6,9 +6,6 @@ namespace MarkMello.Presentation.Views;
 
 public sealed partial class MarkdownDocumentView
 {
-    /// <summary>Отступ сверху, как у якорных переходов: заголовок «текущий», когда дошёл до этой линии.</summary>
-    private const double OutlineActivationInset = 32;
-
     internal bool TryScrollToHeadingSourceLine(int sourceLine)
     {
         foreach (var (block, control) in _headingAnchorRegistrations)
@@ -39,9 +36,16 @@ public sealed partial class MarkdownDocumentView
                 continue;
             }
 
-            if (point.Y > OutlineActivationInset)
+            // Видимый заголовок в зоне чтения важнее уже ушедшего за экран.
+            // Нижняя часть окна не переключает длинный раздел преждевременно.
+            if (point.Y > scrollViewer.Viewport.Height / 3)
             {
                 break;
+            }
+
+            if (point.Y + control.Bounds.Height > 0)
+            {
+                return span.StartLine;
             }
 
             current = span.StartLine;
