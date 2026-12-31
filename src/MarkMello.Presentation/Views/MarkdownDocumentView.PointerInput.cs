@@ -52,13 +52,24 @@ public sealed partial class MarkdownDocumentView
             return;
         }
 
-        if (!TryResolveFragment(e.GetPosition(this), out var fragment, out var localPosition))
+        if (!currentPoint.Properties.IsLeftButtonPressed)
         {
             return;
         }
 
-        if (!currentPoint.Properties.IsLeftButtonPressed)
+        _pressedImageUrl = e.ClickCount == 1 ? ResolveZoomableImageUrl(e) : null;
+
+        if (!TryResolveFragment(e.GetPosition(this), out var fragment, out var localPosition))
         {
+            if (_pressedImageUrl is not null)
+            {
+                // В документе только картинки: выделять нечего, но клик по картинке работает.
+                _isPointerPressed = true;
+                _pointerPressOrigin = e.GetPosition(this);
+                e.Pointer.Capture(this);
+                e.Handled = true;
+            }
+
             return;
         }
 
@@ -131,6 +142,7 @@ public sealed partial class MarkdownDocumentView
             return;
         }
 
+        var pressedImageUrl = _pressedImageUrl;
         await TryActivatePressedLinkAsync(e);
 
         if (!_isDraggingSelection && !_preserveSelectionOnRelease)
@@ -138,6 +150,7 @@ public sealed partial class MarkdownDocumentView
             ClearSelection();
         }
 
+        RequestImageZoom(e, pressedImageUrl);
         ResetPointerState();
         e.Pointer.Capture(null);
         e.Handled = true;

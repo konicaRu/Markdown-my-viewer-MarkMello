@@ -77,6 +77,7 @@ public partial class MainWindow : Window
         AddHandler(DragDrop.DropEvent, OnDrop);
         AddHandler(PointerPressedEvent, OnWindowPointerPressed, RoutingStrategies.Tunnel);
         AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
+        AddHandler(MarkdownDocumentView.ImageZoomRequestedEvent, OnImageZoomRequested);
         AttachWindowsCaptionPressHook();
 
         Opened += OnWindowOpened;
@@ -382,7 +383,14 @@ public partial class MainWindow : Window
 
     private void OnWindowPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (!CanCloseOverlayOnOutsidePress() || e.Source is not Visual source)
+        if (e.Source is not Visual source)
+        {
+            return;
+        }
+
+        CloseImageZoomOnOutsidePress(source);
+
+        if (!CanCloseOverlayOnOutsidePress())
         {
             return;
         }

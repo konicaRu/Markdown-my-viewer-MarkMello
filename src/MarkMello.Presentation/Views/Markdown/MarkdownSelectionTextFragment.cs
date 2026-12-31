@@ -7,6 +7,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MarkMello.Application.Abstractions;
 using MarkMello.Domain;
+using MarkMello.Presentation.Views.ImageZoom;
 
 namespace MarkMello.Presentation.Views.Markdown;
 
@@ -298,6 +299,27 @@ internal sealed partial class MarkdownSelectionTextFragment : MarkdownDocumentSe
     }
 
 
+    public override string? GetImageUrlAt(Point localPoint)
+    {
+        if (_inlineImages.Count == 0)
+        {
+            return null;
+        }
+
+        var layout = GetOrCreateTextLayout(Math.Max(Bounds.Width, 1));
+        foreach (var image in StyledText.Images)
+        {
+            if (_inlineImages.TryGetValue(image.Index, out var state)
+                && state.Image is not null
+                && layout.GetSelectionRects(image.Range).Any(rect => rect.Contains(localPoint)))
+            {
+                return image.Url;
+            }
+        }
+
+        return null;
+    }
+
     private int GetLocalTextOffset(Point localPoint, bool preferPreviousCharacterAtBoundary)
     {
         if (StyledText.Text.Length == 0)
@@ -538,9 +560,18 @@ internal sealed partial class MarkdownSelectionTextFragment : MarkdownDocumentSe
 
 
     private void OnPointerMoved(object? sender, PointerEventArgs e)
-        => Cursor = StyledText.Links.Count > 0 && TryGetLinkAt(e.GetPosition(this), out _)
-            ? TryCreateCursor(StandardCursorType.Hand)
-            : TryCreateCursor(StandardCursorType.Ibeam);
+    {
+        var position = e.GetPosition(this);
+        if (StyledText.Links.Count > 0 && TryGetLinkAt(position, out _))
+        {
+            Cursor = TryCreateCursor(StandardCursorType.Hand);
+            return;
+        }
+
+        Cursor = GetImageUrlAt(position) is null
+            ? TryCreateCursor(StandardCursorType.Ibeam)
+            : ImageZoomCursor.Get(this);
+    }
 
     private void OnPointerExited(object? sender, PointerEventArgs e)
         => Cursor = TryCreateCursor(StandardCursorType.Ibeam);

@@ -82,5 +82,8 @@ internal abstract class MarkdownDocumentSelectionFragmentBase : Control, IDispos
 
     public abstract bool TryGetLinkAt(Point localPoint, out MarkdownLinkSpan linkSpan);
 
+    /// <summary>URL of the loaded image drawn exactly at the point, or null.</summary>
+    public virtual string? GetImageUrlAt(Point localPoint) => null;
+
     public abstract void Dispose();
 }

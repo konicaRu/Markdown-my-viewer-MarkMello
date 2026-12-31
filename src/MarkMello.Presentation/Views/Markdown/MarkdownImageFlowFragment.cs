@@ -7,6 +7,7 @@ using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
 using MarkMello.Application.Abstractions;
 using MarkMello.Domain;
+using MarkMello.Presentation.Views.ImageZoom;
 
 namespace MarkMello.Presentation.Views.Markdown;
 
@@ -190,6 +191,22 @@ internal sealed class MarkdownImageFlowFragment : MarkdownDocumentSelectionFragm
         return false;
     }
 
+    public override string? GetImageUrlAt(Point localPoint)
+    {
+        var layout = GetOrCreateLayout(Math.Max(Bounds.Width, 1));
+        foreach (var entry in layout.Entries)
+        {
+            if (entry.Bounds.Contains(localPoint))
+            {
+                return _loadedImages.TryGetValue(entry.Index, out var state) && state.Image is not null
+                    ? entry.Item.ImageUrl
+                    : null;
+            }
+        }
+
+        return null;
+    }
+
     public override void Dispose()
     {
         if (_disposed)
@@ -222,9 +239,18 @@ internal sealed class MarkdownImageFlowFragment : MarkdownDocumentSelectionFragm
         => Dispose();
 
     private void OnPointerMoved(object? sender, PointerEventArgs e)
-        => Cursor = TryGetLinkAt(e.GetPosition(this), out _)
-            ? TryCreateCursor(StandardCursorType.Hand)
-            : TryCreateCursor(StandardCursorType.Arrow);
+    {
+        var position = e.GetPosition(this);
+        if (TryGetLinkAt(position, out _))
+        {
+            Cursor = TryCreateCursor(StandardCursorType.Hand);
+            return;
+        }
+
+        Cursor = GetImageUrlAt(position) is null
+            ? TryCreateCursor(StandardCursorType.Arrow)
+            : ImageZoomCursor.Get(this);
+    }
 
     private void OnPointerExited(object? sender, PointerEventArgs e)
         => Cursor = TryCreateCursor(StandardCursorType.Arrow);

@@ -4,6 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using MarkMello.Application.Abstractions;
+using MarkMello.Presentation.Views.ImageZoom;
 
 namespace MarkMello.Presentation.Views.Markdown;
 
@@ -63,6 +64,14 @@ internal sealed class MarkdownImageView : ContentControl, IDisposable
         AttachedToVisualTree += OnAttachedToVisualTree;
         DetachedFromVisualTree += OnDetachedFromVisualTree;
     }
+
+    internal string Url => _url;
+
+    /// <summary>True over the loaded picture itself, not over the caption or a placeholder.</summary>
+    internal bool IsImageAt(Point localPoint)
+        => _imageControl is { } image
+            && this.TranslatePoint(localPoint, image) is { } imagePoint
+            && new Rect(image.Bounds.Size).Contains(imagePoint);
 
     private void OnAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
     {
@@ -163,6 +172,7 @@ internal sealed class MarkdownImageView : ContentControl, IDisposable
             UseLayoutRounding = true,
         };
 
+        image.PointerEntered += (_, _) => image.Cursor = ImageZoomCursor.Get(image);
         _imageControl = image;
         ApplyImageConstraints(Bounds.Width);
 

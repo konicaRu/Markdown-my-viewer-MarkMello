@@ -232,5 +232,6 @@ public sealed partial class MarkdownDocumentView
         _pointerPressOrigin = default;
         _pressedFragment = null;
         _pressedLink = null;
+        _pressedImageUrl = null;
     }
 }

@@ -7,6 +7,8 @@ public partial class MainWindow
 {
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        CloseImageZoomOnShellChange(e.PropertyName);
+
         if (e.PropertyName == nameof(ShellViewModel.ReadingPreferences))
         {
             ApplyInterfaceFontSize();
